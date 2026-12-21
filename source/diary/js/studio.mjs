@@ -399,10 +399,10 @@ async function handleUnlockSubmit(event) {
   }
 }
 
-function selectOptionsMarkup(options, placeholder = '未记录') {
-  return `<option value="">${placeholder}</option>${options
-    .map((option) => `<option value="${escapeHtml(option)}">${escapeHtml(option)}</option>`)
-    .join('')}`;
+function datalistOptionsMarkup(options) {
+  return options
+    .map((option) => `<option value="${escapeHtml(option)}"></option>`)
+    .join('');
 }
 
 function workspaceMarkup() {
@@ -467,17 +467,19 @@ function workspaceMarkup() {
               </label>
               <label class="diary-meta-field">
                 <span>心情</span>
-                <select id="studio-mood">${selectOptionsMarkup(MOOD_OPTIONS)}</select>
+                <input type="text" id="studio-mood" list="studio-mood-options" maxlength="20" placeholder="选择或输入" autocomplete="off">
               </label>
               <label class="diary-meta-field">
                 <span>天气</span>
-                <select id="studio-weather">${selectOptionsMarkup(WEATHER_OPTIONS)}</select>
+                <input type="text" id="studio-weather" list="studio-weather-options" maxlength="20" placeholder="选择或输入" autocomplete="off">
               </label>
               <label class="diary-meta-field diary-meta-field--tags">
                 <span>标签</span>
                 <input type="text" id="studio-tags" placeholder="用逗号隔开，如：夜晚，散步" autocomplete="off">
               </label>
             </div>
+            <datalist id="studio-mood-options">${datalistOptionsMarkup(MOOD_OPTIONS)}</datalist>
+            <datalist id="studio-weather-options">${datalistOptionsMarkup(WEATHER_OPTIONS)}</datalist>
 
             <div class="diary-editor__privacy">
               <div class="diary-visibility" role="radiogroup" aria-label="谁可以看到这篇日记">
@@ -1195,14 +1197,6 @@ function getCurrentEntry() {
   return state.entries.find((entry) => entry.id === state.currentId) || null;
 }
 
-function setSelectValue(select, value) {
-  if (!select) return;
-  if (value && !Array.from(select.options).some((option) => option.value === value)) {
-    select.add(new Option(value, value));
-  }
-  select.value = value || '';
-}
-
 function populateEditor(entry) {
   const editor = document.getElementById('studio-editor');
   const empty = document.getElementById('studio-empty');
@@ -1217,8 +1211,8 @@ function populateEditor(entry) {
   document.getElementById('studio-tags').value = entry.tags.join('，');
   document.getElementById('studio-body').value = entry.body;
   document.getElementById('studio-pinned').checked = entry.pinned;
-  setSelectValue(document.getElementById('studio-mood'), entry.mood);
-  setSelectValue(document.getElementById('studio-weather'), entry.weather);
+  document.getElementById('studio-mood').value = entry.mood;
+  document.getElementById('studio-weather').value = entry.weather;
 
   const radio = editor.querySelector(`input[name="studio-visibility"][value="${entry.visibility}"]`);
   if (radio) radio.checked = true;
@@ -1360,8 +1354,8 @@ function onEditorFieldChange() {
 
   entry.title = fields.title.value.slice(0, 120).trim();
   entry.date = fields.date.value || todayString();
-  entry.mood = fields.mood.value;
-  entry.weather = fields.weather.value;
+  entry.mood = fields.mood.value.trim();
+  entry.weather = fields.weather.value.trim();
   entry.tags = normalizeTags(fields.tags.value);
   entry.pinned = fields.pinned.checked;
   entry.body = fields.body.value;
@@ -1518,8 +1512,8 @@ function bindWorkspace() {
 
   if (title) title.addEventListener('input', onEditorFieldChange);
   if (date) date.addEventListener('change', onEditorFieldChange);
-  if (mood) mood.addEventListener('change', onEditorFieldChange);
-  if (weather) weather.addEventListener('change', onEditorFieldChange);
+  if (mood) mood.addEventListener('input', onEditorFieldChange);
+  if (weather) weather.addEventListener('input', onEditorFieldChange);
   if (tags) {
     tags.addEventListener('input', onEditorFieldChange);
     tags.addEventListener('blur', () => {

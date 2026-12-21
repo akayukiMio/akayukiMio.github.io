@@ -75,12 +75,14 @@ export function formatClock(date = new Date()) {
 
 export function moodMark(mood) {
   if (!mood) return '';
-  return `${MOOD_MARKS[mood] || '🪶'} ${mood}`;
+  const mark = MOOD_MARKS[mood];
+  return mark ? `${mark} ${mood}` : mood;
 }
 
 export function weatherMark(weather) {
   if (!weather) return '';
-  return `${WEATHER_MARKS[weather] || '🌤️'} ${weather}`;
+  const mark = WEATHER_MARKS[weather];
+  return mark ? `${mark} ${weather}` : weather;
 }
 
 export function formatFileDate(date = new Date()) {
