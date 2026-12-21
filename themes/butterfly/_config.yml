@@ -148,16 +148,10 @@ avatar:
 disable_top_img: false
 
 # 默认顶部横幅图。
-# 如果某个页面没有单独设置 banner，就会使用这里的默认图。
-# 写成列表时，每次打开页面会从列表里随机选一张（由页头脚本完成）。
-# 顶部横幅与整站背景共用下面这一份轮换清单。
-default_top_img: &rotating_backgrounds
-  - /img/轮换背景/村上春树.jpg
-  - /img/轮换背景/tokyo.jpg
-  - /img/轮换背景/天津甘栗.jpg
-  - /img/轮换背景/shibuya.jpg
-  - /img/轮换背景/横断禁止.jpg
-  - /img/轮换背景/藤井风.jpg
+# 这里留空即可：scripts/rotating-backgrounds.js 会在每次构建时自动扫描
+# source/img/轮换背景/ 下的全部图片，并把它们写入顶部横幅与整站背景。
+# 以后新增图片时直接放进那个文件夹，不需要再改这里。
+default_top_img:
 
 # 首页顶部横幅图。
 index_img:
@@ -191,12 +185,9 @@ category_per_img:
 footer_img: /img/页脚.png
 
 # 整站背景。
-# 可以填：
-# - 颜色值，如 '#f5f5f5'
-# - 图片 URL
-# - 一个数组（每次加载随机选一个）
-# 这里复用上方 default_top_img 的轮换清单，效果是每次打开页面随机换一张。
-background: *rotating_backgrounds
+# 这里同样留空，由 scripts/rotating-backgrounds.js 在构建时自动填入
+# source/img/轮换背景/ 的图片列表；每次打开页面会从中随机选一张。
+background:
 
 cover:
   # 是否启用首页封面图逻辑。

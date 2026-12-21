@@ -1,5 +1,5 @@
 - page.toc = false
-- const diaryBackgrounds = (Array.isArray(theme.background) ? theme.background : [theme.background]).filter(item => typeof item === 'string' && item)
+- const diaryBackgrounds = (Array.isArray(theme.background) ? theme.background : [theme.background]).filter(item => typeof item === 'string' && item.charAt(0) === '/')
 
 #diary-app.diary-app(data-diary-mode=page.diary_mode || 'reader')
   if diaryBackgrounds.length
