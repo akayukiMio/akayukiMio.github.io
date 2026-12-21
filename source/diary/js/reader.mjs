@@ -82,8 +82,7 @@ function heroMarkup() {
       <div class="diary-hero__mist"></div>
       <div class="diary-hero__content">
         <p class="diary-hero__eyebrow"><span class="diary-hero__dot"></span> SEKAI NO OWARI <span>/</span> DIARY</p>
-        <h1 class="diary-hero__title" id="diary-hero-title">把今天折进纸里</h1>
-        <p class="diary-hero__subtitle">一些只对夜晚说的话，和愿意被看见的日子。</p>
+        <h1 class="diary-hero__title" id="diary-hero-title">大澪神神醒时录</h1>
         <div class="diary-hero__meta">
           <span><i class="fas fa-globe"></i> 公开 <b id="reader-public-count">0</b></span>
           <span class="diary-hero__meta-private" id="reader-private-meta" hidden><i class="fas fa-lock"></i> 私密 <b id="reader-private-count">0</b></span>
@@ -366,10 +365,6 @@ function emptyFeedMarkup() {
     return `
       <div class="diary-empty">
         <span class="diary-empty__icon"><i class="fas fa-moon"></i></span>
-        <h2>公开区域还空着</h2>
-        <p>${hasPrivateContent()
-          ? '有些页码也许上了锁。试试在右侧输入口令，把私密篇章解开。'
-          : '等第一页被写下，风会把它带到这儿。'}</p>
         <a class="diary-btn diary-btn--primary" href="${escapeHtml(STUDIO_URL)}"><i class="fas fa-pen-nib"></i> 去书房写第一页</a>
       </div>
     `;
@@ -379,8 +374,6 @@ function emptyFeedMarkup() {
     return `
       <div class="diary-empty">
         <span class="diary-empty__icon"><i class="fas fa-feather-pointed"></i></span>
-        <h2>这本日记还没有篇章</h2>
-        <p>它正等着第一行字。</p>
         <a class="diary-btn diary-btn--primary" href="${escapeHtml(STUDIO_URL)}"><i class="fas fa-pen-nib"></i> 去书房写第一页</a>
       </div>
     `;
