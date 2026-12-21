@@ -4,6 +4,7 @@
   var top_img = false
   let headerClassName = 'not-top-img'
   var bg_img = ''
+  let bgStyleList = []
 
 if !theme.disable_top_img && page.top_img !== false
   case globalPageType
@@ -23,7 +24,11 @@ if !theme.disable_top_img && page.top_img !== false
       - top_img = page.top_img || theme.default_top_img
 
   if top_img !== false
-    - bg_img = getBgPath(top_img)
+    if Array.isArray(top_img)
+      - bgStyleList = top_img.map(item => getBgPath(item)).filter(Boolean)
+      - bg_img = bgStyleList[0] || ''
+    else
+      - bg_img = getBgPath(top_img)
     - headerClassName = globalPageType === 'home' ? 'full_page' : globalPageType === 'post' ? 'post-bg' : 'not-home-page'
 
 header#page-header(class=`${headerClassName + isFixedClass}` style=bg_img)
@@ -50,3 +55,12 @@ header#page-header(class=`${headerClassName + isFixedClass}` style=bg_img)
     //- improve seo
     if globalPageType !== 'post'
       h1.title-seo=page.title || page.tag || page.category || config.title
+
+if bgStyleList.length > 1
+  script.
+    (() => {
+      const header = document.getElementById('page-header')
+      const backgrounds = !{JSON.stringify(bgStyleList)}
+      if (!header || !backgrounds.length) return
+      header.setAttribute('style', backgrounds[Math.floor(Math.random() * backgrounds.length)])
+    })()

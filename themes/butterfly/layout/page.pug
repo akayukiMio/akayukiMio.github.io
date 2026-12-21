@@ -1,7 +1,7 @@
 extends includes/layout.pug
 
 block content
-  - const noCardLayout = ['shuoshuo', '404'].includes(page.type) ? 'nc' : ''
+  - const noCardLayout = ['shuoshuo', '404', 'diary'].includes(page.type) ? 'nc' : ''
   - var commentsJsLoad = false
 
   mixin commentLoad
@@ -25,6 +25,8 @@ block content
         +commentLoad
       when '404'
         include includes/page/404.pug
+      when 'diary'
+        include includes/page/diary.pug
       default
         include includes/page/default-page.pug
         +commentLoad

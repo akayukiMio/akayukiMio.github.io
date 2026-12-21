@@ -1,0 +1,18 @@
+- page.toc = false
+- const diaryBackgrounds = (Array.isArray(theme.background) ? theme.background : [theme.background]).filter(item => typeof item === 'string' && item)
+
+#diary-app.diary-app(data-diary-mode=page.diary_mode || 'reader')
+  if diaryBackgrounds.length
+    script.
+      (() => {
+        const app = document.getElementById('diary-app')
+        const backgrounds = !{JSON.stringify(diaryBackgrounds)}
+        if (!app || !backgrounds.length) return
+        const picked = backgrounds[Math.floor(Math.random() * backgrounds.length)]
+        app.style.setProperty('--diary-hero-image', `url("${new URL(picked, location.href).href}")`)
+      })()
+  script(type='module' src=url_for(page.diary_mode === 'studio' ? '/diary/js/studio.mjs' : '/diary/js/reader.mjs'))
+  noscript
+    .diary-noscript
+      p 日记需要开启 JavaScript 才能书写与阅读。
+      a(href=url_for('/')) 回到首页

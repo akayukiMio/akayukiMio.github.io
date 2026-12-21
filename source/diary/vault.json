@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-21T17:00:00.000Z",
+  "salt": null,
+  "iterations": 250000,
+  "verifier": null,
+  "publicEntries": [],
+  "privateBox": null
+}
