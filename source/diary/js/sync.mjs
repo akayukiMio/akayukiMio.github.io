@@ -3,7 +3,7 @@
  *
  * - 不需要任何自建后端；
  * - 推送时使用仅限本仓库 Contents 读写的 Fine-grained Token；
- * - Token 由界面层保存在 sessionStorage，模块本身不落盘、不拼进 URL。
+ * - Token 由界面层保存在浏览器本机配置中，模块本身不落盘、不拼进 URL。
  */
 
 export const DEFAULT_SYNC_CONFIG = {

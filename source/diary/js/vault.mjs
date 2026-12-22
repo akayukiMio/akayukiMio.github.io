@@ -11,6 +11,8 @@ export const VAULT_VERSION = 1;
 export const PBKDF2_ITERATIONS = 250000;
 export const VAULT_LOCAL_KEY = 'sekai-diary-vault-v1';
 export const SYNC_CONFIG_KEY = 'sekai-diary-sync-v1';
+export const TOKEN_LOCAL_KEY = 'sekai-diary-github-token-v1';
+// 旧版本的会话级 Token 键，仅用于把已有 Token 迁移到本机配置。
 export const TOKEN_SESSION_KEY = 'sekai-diary-github-token';
 
 export const MOOD_OPTIONS = [

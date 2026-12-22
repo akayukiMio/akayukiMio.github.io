@@ -15,6 +15,7 @@ import {
   WEATHER_OPTIONS,
   VAULT_LOCAL_KEY,
   SYNC_CONFIG_KEY,
+  TOKEN_LOCAL_KEY,
   TOKEN_SESSION_KEY
 } from './vault.mjs';
 import {
@@ -121,20 +122,48 @@ function saveLocalVault(vault) {
   localStorage.setItem(VAULT_LOCAL_KEY, JSON.stringify(vault));
 }
 
-function getSessionToken() {
+function getStoredToken() {
   try {
-    return sessionStorage.getItem(TOKEN_SESSION_KEY) || '';
+    const saved = localStorage.getItem(TOKEN_LOCAL_KEY);
+    if (saved) return saved;
   } catch {
-    return '';
+    // 本地存储受限时退回下面的会话级读取。
   }
+
+  try {
+    const legacy = sessionStorage.getItem(TOKEN_SESSION_KEY);
+    if (legacy) {
+      try {
+        localStorage.setItem(TOKEN_LOCAL_KEY, legacy);
+        sessionStorage.removeItem(TOKEN_SESSION_KEY);
+      } catch {
+        // 迁移到本机配置失败时，本次会话仍可继续使用。
+      }
+      return legacy;
+    }
+  } catch {
+    // 会话级存储也可能被禁用。
+  }
+
+  return '';
 }
 
-function setSessionToken(token) {
+function setStoredToken(token) {
+  let localStorageReady = false;
+
   try {
-    if (token) sessionStorage.setItem(TOKEN_SESSION_KEY, token);
+    if (token) localStorage.setItem(TOKEN_LOCAL_KEY, token);
+    else localStorage.removeItem(TOKEN_LOCAL_KEY);
+    localStorageReady = true;
+  } catch {
+    localStorageReady = false;
+  }
+
+  try {
+    if (!localStorageReady && token) sessionStorage.setItem(TOKEN_SESSION_KEY, token);
     else sessionStorage.removeItem(TOKEN_SESSION_KEY);
   } catch {
-    // 无痕模式等场景下可能禁用 sessionStorage。
+    // 无痕模式等场景下可能禁用 Web Storage。
   }
 }
 
@@ -580,7 +609,10 @@ function workspaceMarkup() {
                 建议创建一个仅限本仓库的 Fine-grained token，并只授予 <b>Contents: Read and write</b>。
                 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">去创建 <i class="fas fa-arrow-up-right-from-square"></i></a>
               </p>
-              <p class="diary-form-hint">Token 只保存在本次浏览器会话中，关闭标签页即失效，不会写进仓库。</p>
+              <p class="diary-form-hint">Token 保存在这台设备的浏览器本地配置里，之后打开书房会自动填入；不写进仓库或线上存档。公共设备上使用后请清除。</p>
+              <div class="diary-token-actions">
+                <button class="diary-btn diary-btn--danger-quiet" type="button" data-action="clear-token"><i class="fas fa-eraser"></i> 清除本机 Token</button>
+              </div>
               <p class="diary-sync-message" id="sync-message" data-tone="info" role="status" aria-live="polite"></p>
               <div class="diary-settings__actions">
                 <button class="diary-btn diary-btn--ghost-dark" type="button" data-sync-action="pull"><i class="fas fa-cloud-arrow-down"></i> 拉取云端</button>
@@ -783,7 +815,7 @@ function closeSettings(force = false) {
   if (!dialog || !dialog.open) return;
   if (state.syncBusy && !force) return;
   const tokenInput = document.getElementById('sync-token');
-  setSessionToken(tokenInput ? tokenInput.value.trim() : '');
+  setStoredToken(tokenInput ? tokenInput.value.trim() : '');
   dialog.close();
   syncModalClass();
 }
@@ -810,7 +842,7 @@ function fillSyncForm() {
   if (repo) repo.value = `${config.owner}/${config.repo}`;
   if (branch) branch.value = config.branch;
   if (path) path.value = config.path;
-  if (token) token.value = getSessionToken();
+  if (token) token.value = getStoredToken();
 }
 
 function setSyncMessage(text, tone = 'info') {
@@ -850,7 +882,7 @@ function readSyncContext() {
 
   state.syncConfig = config;
   writeSyncConfig(config);
-  setSessionToken(token);
+  setStoredToken(token);
 
   return { config, token };
 }
@@ -1578,6 +1610,10 @@ function bindWorkspace() {
   const toast = document.getElementById('diary-toast');
 
   if (settingsDialog) {
+    const tokenField = document.getElementById('sync-token');
+    if (tokenField) {
+      tokenField.addEventListener('change', () => setStoredToken(tokenField.value.trim()));
+    }
     settingsDialog.addEventListener('click', (event) => {
       if (event.target === settingsDialog && !state.syncBusy) closeSettings();
     });
@@ -1586,7 +1622,7 @@ function bindWorkspace() {
     });
     settingsDialog.addEventListener('close', () => {
       const tokenInput = document.getElementById('sync-token');
-      if (tokenInput) setSessionToken(tokenInput.value.trim());
+      if (tokenInput) setStoredToken(tokenInput.value.trim());
       syncModalClass();
     });
   }
@@ -1665,6 +1701,13 @@ function bindWorkspace() {
       case 'export-backup':
         handleExportBackup();
         break;
+      case 'clear-token': {
+        setStoredToken('');
+        const tokenInput = document.getElementById('sync-token');
+        if (tokenInput) tokenInput.value = '';
+        setSyncMessage('已清除本机保存的 Token。', 'success');
+        break;
+      }
       default:
         break;
     }

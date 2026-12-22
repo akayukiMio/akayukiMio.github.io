@@ -1417,6 +1417,12 @@ html[data-theme="dark"] .diary-chip--pin {
   font-weight: 600;
 }
 
+.diary-token-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -6px;
+}
+
 .diary-form-error,
 .diary-sync-message {
   min-height: 1.2em;
