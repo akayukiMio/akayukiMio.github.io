@@ -130,6 +130,21 @@ export function normalizeEntry(raw, forcedVisibility) {
   };
 }
 
+/**
+ * 只有标题、正文、标签、心情、天气全部为空的条目才算空白条目。
+ * 空白条目不会进入存档、上传队列或展示列表。
+ */
+export function entryHasContent(entry) {
+  if (!entry) return false;
+  return Boolean(
+    String(entry.title ?? '').trim()
+    || String(entry.body ?? '').trim()
+    || (Array.isArray(entry.tags) && entry.tags.length > 0)
+    || String(entry.mood ?? '').trim()
+    || String(entry.weather ?? '').trim()
+  );
+}
+
 export function createEntry(overrides = {}) {
   const now = new Date().toISOString();
   return normalizeEntry({
@@ -207,7 +222,7 @@ export function normalizeVault(raw) {
   }
 
   const publicEntries = Array.isArray(raw.publicEntries)
-    ? raw.publicEntries.map(normalizePublicEntry).filter(Boolean)
+    ? raw.publicEntries.map(normalizePublicEntry).filter((entry) => entry && entryHasContent(entry))
     : [];
 
   return {
@@ -349,7 +364,9 @@ export async function decryptPrivateEntries(vault, key) {
     if (!Array.isArray(parsed)) {
       throw new Error('私密数据格式不正确。');
     }
-    return parsed.map((item) => normalizeEntry(item, 'private')).filter(Boolean);
+    return parsed
+      .map((item) => normalizeEntry(item, 'private'))
+      .filter((entry) => entry && entryHasContent(entry));
   } catch {
     throw new Error('无法解密私密日记，口令可能不正确，或数据已损坏。');
   }
@@ -359,7 +376,9 @@ export async function decryptPrivateEntries(vault, key) {
  * 将当前全部条目写回存档结构；私密条目整体加密，标题与标签不会泄露。
  */
 export async function serializeVault(vault, entries, key) {
-  const normalized = entries.map((entry) => normalizeEntry(entry)).filter(Boolean);
+  const normalized = entries
+    .map((entry) => normalizeEntry(entry))
+    .filter((entry) => entry && entryHasContent(entry));
   const publicEntries = normalized
     .filter((entry) => entry.visibility !== 'private')
     .map((entry) => {

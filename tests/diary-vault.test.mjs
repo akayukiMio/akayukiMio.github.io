@@ -13,7 +13,8 @@ import {
   serializeVault,
   rekeyVault,
   mergeEntries,
-  sortEntries
+  sortEntries,
+  entryHasContent
 } from '../source/diary/js/vault.mjs';
 
 const PASSPHRASE = 'correct horse battery staple';
@@ -137,6 +138,29 @@ test('normalizeTags trims, deduplicates, and caps tags', () => {
 
 test('initializeVault requires a passphrase of at least eight characters', async () => {
   await assert.rejects(() => initializeVault(createEmptyVault(), 'short'), /至少需要 8 个字符/);
+});
+
+test('completely blank entries are not serialized or shown', async () => {
+  const { vault, key } = await initializeVault(createEmptyVault(), PASSPHRASE);
+  const blank = createEntry({ visibility: 'public' });
+  const untitledWithBody = createEntry({ body: '只有正文的日记。', visibility: 'public' });
+  const serialized = await serializeVault(vault, [blank, untitledWithBody], key);
+
+  assert.equal(serialized.publicEntries.length, 1);
+  assert.equal(serialized.publicEntries[0].title, '');
+  assert.equal(serialized.publicEntries[0].body, '只有正文的日记。');
+  assert.equal(entryHasContent(blank), false);
+  assert.equal(entryHasContent(untitledWithBody), true);
+
+  const normalized = normalizeVault({
+    version: 1,
+    updatedAt: new Date().toISOString(),
+    salt: null,
+    verifier: null,
+    publicEntries: [blank],
+    privateBox: null
+  });
+  assert.equal(normalized.publicEntries.length, 0);
 });
 
 test('a public entry cannot smuggle itself into the public vault as private', async () => {
