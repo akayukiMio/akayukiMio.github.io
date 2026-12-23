@@ -968,7 +968,7 @@ async function handlePush() {
   }
 
   if (!context.token) {
-    setSyncMessage('推送前需要填写 GitHub Token。', 'error');
+    setSyncMessage('这个浏览器里还没有保存 Token。请粘贴一次；之后上传会自动使用。', 'error');
     const tokenInput = document.getElementById('sync-token');
     if (tokenInput) tokenInput.focus();
     return;
@@ -1612,7 +1612,7 @@ function bindWorkspace() {
   if (settingsDialog) {
     const tokenField = document.getElementById('sync-token');
     if (tokenField) {
-      tokenField.addEventListener('change', () => setStoredToken(tokenField.value.trim()));
+      tokenField.addEventListener('input', () => setStoredToken(tokenField.value.trim()));
     }
     settingsDialog.addEventListener('click', (event) => {
       if (event.target === settingsDialog && !state.syncBusy) closeSettings();
